@@ -1,0 +1,30 @@
+<Window x:Class="CURATEnasty.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CURATEnasty" Height="560" Width="680" MinHeight="480" MinWidth="560"
+        WindowStartupLocation="CenterScreen" Background="#10171B" Foreground="#F4F1E8">
+    <Border Margin="28" Padding="28" CornerRadius="14" Background="#1D282D" BorderBrush="#3A4A4E" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0,0,0,24">
+                <TextBlock Text="CURATEnasty" FontSize="30" FontWeight="Bold" Foreground="#E35C48" />
+                <TextBlock Text="Modlist setup, tailored to your install." Margin="0,4,0,0" FontSize="14" Foreground="#C1CBC8" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="PromptText" TextWrapping="Wrap" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock x:Name="DetailText" TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="#C1CBC8" />
+                    <StackPanel x:Name="ChoicesPanel" Margin="0,24,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+            <DockPanel Grid.Row="2" Margin="0,24,0,0">
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#95A6A3" />
+                <Button x:Name="ContinueButton" DockPanel.Dock="Right" Content="Continue" MinWidth="136" Padding="18,11" Background="#E35C48" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Click="ContinueButton_Click" />
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

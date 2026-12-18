@@ -1,0 +1,265 @@
+﻿{
+  "title": "CURATEnasty — SICKnasty Post-Setup Wizard",
+  "subtitle": "Configure your edition, shader pipeline, hardware tier, and gameplay preferences to automatically stage your MO2 setup.",
+  "steps": [
+    {
+      "id": "select_edition",
+      "title": "Step 1: Select Your SICKnasty Edition",
+      "description": "Choose the edition matching what you own on Steam/GOG/Bethesda.net. CURATEnasty activates the matching MO2 profile and stages required assets.",
+      "allow_skip": false,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "suite",
+          "label": "The SICKnasty Suite",
+          "detail": "Requires Fallout 4 + All 6 DLCs + the 7 Free AE Update Creations.",
+          "tasks": [
+            { "action": "set_mo2_profile", "profile": "The SICKnasty Suite" }
+          ]
+        },
+        {
+          "id": "bundle",
+          "label": "The SICKnasty Bundle",
+          "detail": "Requires The SICKnasty Suite + the $20 Anniversary Creations Bundle (150+ Creations).",
+          "tasks": [
+            { "action": "set_mo2_profile", "profile": "The SICKnasty Bundle" },
+            { "action": "copy_paid_creations", "dest_mod": "[OPT_BUNDLE_01] Anniversary Creations Bundle" }
+          ]
+        },
+        {
+          "id": "suite_34",
+          "label": "The SICKnasty Suite 34",
+          "detail": "Requires The SICKnasty Suite + Fallout 3 GOTY & Fallout New Vegas Ultimate. Automatically runs the Fallout 34 converter.",
+          "tasks": [
+            { "action": "set_mo2_profile", "profile": "The SICKnasty Suite 34" },
+            { "action": "run_fallout34_builder", "dest_mod": "[OPT_34_01] Fallout 34 Converted Assets", "profile": "The SICKnasty Suite 34" }
+          ]
+        },
+        {
+          "id": "bundle_34",
+          "label": "The SICKnasty Bundle 34",
+          "detail": "Requires The SICKnasty Bundle + Fallout 3 GOTY & Fallout New Vegas Ultimate.",
+          "tasks": [
+            { "action": "set_mo2_profile", "profile": "The SICKnasty Bundle 34" },
+            { "action": "copy_paid_creations", "dest_mod": "[OPT_BUNDLE_01] Anniversary Creations Bundle" },
+            { "action": "run_fallout34_builder", "dest_mod": "[OPT_34_01] Fallout 34 Converted Assets", "profile": "The SICKnasty Bundle 34" }
+          ]
+        },
+        {
+          "id": "penthouse",
+          "label": "The SICKnasty Penthouse",
+          "detail": "Requires everything from Bundle 34 + FEVer Dreams, The Varmint Rifle, Revenge of the Van Graffs, Tale of the Beast Hunter, and the Brotherhood Pistol.",
+          "tasks": [
+            { "action": "set_mo2_profile", "profile": "The SICKnasty Penthouse" },
+            { "action": "copy_paid_creations", "dest_mod": "[OPT_BUNDLE_01] Anniversary Creations Bundle" },
+            { "action": "copy_penthouse_creations", "dest_mod": "[OPT_PENTHOUSE_01] Bethesda.net Creations" },
+            { "action": "run_fallout34_builder", "dest_mod": "[OPT_34_01] Fallout 34 Converted Assets", "profile": "The SICKnasty Penthouse" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display_preset",
+      "title": "Step 2: Display & Resolution Preset",
+      "description": "Writes your resolution and borderless window configuration into your active MO2 profile's Fallout4Prefs.ini.",
+      "allow_skip": true,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "auto_native",
+          "label": "Auto-Detect Primary Monitor Resolution (Borderless Windowed)",
+          "detail": "Detects your Windows desktop resolution and configures borderless windowed mode.",
+          "tasks": [
+            { "action": "apply_native_resolution", "borderless": true }
+          ]
+        },
+        {
+          "id": "1080p",
+          "label": "1920x1080 (Full HD — Borderless Windowed)",
+          "detail": "Best framerate headroom for mid-range GPUs.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iSize W": "1920", "iSize H": "1080", "bFull Screen": "0", "bBorderless": "1" } }
+          ]
+        },
+        {
+          "id": "1440p",
+          "label": "2560x1440 (2K QHD — Borderless Windowed)",
+          "detail": "Recommended visual sweet spot.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iSize W": "2560", "iSize H": "1440", "bFull Screen": "0", "bBorderless": "1" } }
+          ]
+        },
+        {
+          "id": "4k",
+          "label": "3840x2160 (4K UHD — Borderless Windowed)",
+          "detail": "Recommended for 12GB+ VRAM GPUs.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iSize W": "3840", "iSize H": "2160", "bFull Screen": "0", "bBorderless": "1" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shader_pipeline",
+      "title": "Step 3: Shader & Post-Processing Pipeline (ENB vs. ReShade)",
+      "description": "Choose your post-processing pipeline. CURATEnasty automatically purges conflicting root DLLs so ENB and ReShade never clash.",
+      "allow_skip": true,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "enb_full",
+          "label": "ENB Series (Recommended Visuals — Heavy GPU Cost)",
+          "detail": "Deploys ENB binaries (d3d11.dll / d3dcompiler_46e.dll), SICKnasty ENB preset, and disables ReShade DXGI hooks.",
+          "tasks": [
+            { "action": "clean_shader_files", "targets": ["dxgi.dll", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders"] },
+            { "action": "copy_directory", "source": "assets/shaders/enb", "dest": "{FO4_ROOT}" },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GFX] ENB Particle Lights & Helper"], "disable": ["[OPT_GFX] ReShade Depth Buffer Unlocker"] }
+          ]
+        },
+        {
+          "id": "reshade_only",
+          "label": "ReShade Only (Lightweight — High FPS & Crisp Color/SMAA)",
+          "detail": "Removes ENB DLLs and deploys ReShade (dxgi.dll), SICKnasty ReShade preset, and shaders with minimal FPS impact.",
+          "tasks": [
+            { "action": "clean_shader_files", "targets": ["d3d11.dll", "d3dcompiler_46e.dll", "enblocal.ini", "enbseries.ini", "enbseries"] },
+            { "action": "copy_directory", "source": "assets/shaders/reshade", "dest": "{FO4_ROOT}" },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GFX] ReShade Depth Buffer Unlocker"], "disable": ["[OPT_GFX] ENB Particle Lights & Helper"] }
+          ]
+        },
+        {
+          "id": "enb_plus_reshade",
+          "label": "ENB + ReShade Hybrid (Dual-Hook Chain)",
+          "detail": "Runs ENB via d3d11.dll chained with ReShade via dxgi.dll (with ENB proxy configured) for maximum visual fidelity.",
+          "tasks": [
+            { "action": "copy_directory", "source": "assets/shaders/enb", "dest": "{FO4_ROOT}" },
+            { "action": "copy_directory", "source": "assets/shaders/reshade", "dest": "{FO4_ROOT}" },
+            { "action": "write_ini", "file": "{FO4_ROOT}/enblocal.ini", "section": "PROXY", "values": { "EnableProxyLibrary": "true", "InitProxyFunctions": "true", "ProxyLibrary": "dxgi.dll" } },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GFX] ENB Particle Lights & Helper", "[OPT_GFX] ReShade Depth Buffer Unlocker"], "disable": [] }
+          ]
+        },
+        {
+          "id": "no_shaders",
+          "label": "Vanilla+ / No External Shaders (Maximum Performance)",
+          "detail": "Removes all ENB and ReShade DLLs from the Fallout 4 root folder and relies purely on in-game lighting/weather mods.",
+          "tasks": [
+            { "action": "clean_shader_files", "targets": ["d3d11.dll", "d3dcompiler_46e.dll", "dxgi.dll", "enblocal.ini", "enbseries.ini", "enbseries", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders"] },
+            { "action": "toggle_mo2_mods", "enable": [], "disable": ["[OPT_GFX] ENB Particle Lights & Helper", "[OPT_GFX] ReShade Depth Buffer Unlocker"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vram_tier",
+      "title": "Step 4: Hardware VRAM & Performance Tier",
+      "description": "Tunes shadow resolution, shadow draw distance, grass density, and optional 2K/4K texture overrides for your GPU.",
+      "allow_skip": true,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "auto_vram",
+          "label": "Auto-Detect GPU VRAM (Recommended)",
+          "detail": "Queries your primary GPU's dedicated video memory and automatically applies the matching Performance, Balanced, or Ultra tier.",
+          "tasks": [
+            { "action": "apply_auto_vram_tier" }
+          ]
+        },
+        {
+          "id": "tier_low",
+          "label": "Performance Tier (6GB – 8GB VRAM)",
+          "detail": "2048px shadows, 4500 shadow distance, lighter grass density, and enables 2K performance texture downscales.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iShadowMapResolution": "2048", "fDirShadowDistance": "4500.0000", "fShadowDistance": "4500.0000", "uiOrthoShadowFilter": "2" } },
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Grass", "values": { "iMinGrassSize": "40" } },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_VRAM] 2K Performance Texture Pack"], "disable": ["[OPT_VRAM] 4K Hero & Landscape Textures"] }
+          ]
+        },
+        {
+          "id": "tier_mid",
+          "label": "Balanced Tier (10GB – 12GB VRAM)",
+          "detail": "2048px shadows, 8000 shadow distance, standard grass density, and mixed 2K/4K textures.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iShadowMapResolution": "2048", "fDirShadowDistance": "8000.0000", "fShadowDistance": "8000.0000", "uiOrthoShadowFilter": "3" } },
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Grass", "values": { "iMinGrassSize": "25" } },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_VRAM] 2K Performance Texture Pack"], "disable": ["[OPT_VRAM] 4K Hero & Landscape Textures"] }
+          ]
+        },
+        {
+          "id": "tier_ultra",
+          "label": "Ultra Tier (16GB+ VRAM)",
+          "detail": "4096px shadows, 14000 shadow distance, dense grass, and enables full 4K hero/landscape texture packages.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4Prefs.ini", "section": "Display", "values": { "iShadowMapResolution": "4096", "fDirShadowDistance": "14000.0000", "fShadowDistance": "14000.0000", "uiOrthoShadowFilter": "3" } },
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Grass", "values": { "iMinGrassSize": "20" } },
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_VRAM] 4K Hero & Landscape Textures"], "disable": ["[OPT_VRAM] 2K Performance Texture Pack"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gameplay_style",
+      "title": "Step 5: Gameplay, Survival & Convenience Toggles",
+      "description": "Select your preferred Survival mode ruleset and convenience modules.",
+      "allow_skip": true,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "curated_survival",
+          "label": "SICKnasty Curated Survival+ (Recommended)",
+          "detail": "Enables Survival Needs & Lethality with Fast Travel to owned settlements and quicksave/autosave restored.",
+          "tasks": [
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GAME] Survival Utilities & Save Enabler", "[OPT_GAME] True Damage & Scourge Balance"], "disable": ["[OPT_GAME] Hardcore Unforgiving Survival"] }
+          ]
+        },
+        {
+          "id": "hardcore_survival",
+          "label": "Unforgiving Hardcore Survival",
+          "detail": "Strict sleep-to-save, no fast travel, scarce ammo/aid, and maximum combat lethality.",
+          "tasks": [
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GAME] Hardcore Unforgiving Survival", "[OPT_GAME] True Damage & Scourge Balance"], "disable": ["[OPT_GAME] Survival Utilities & Save Enabler"] }
+          ]
+        },
+        {
+          "id": "action_adventure",
+          "label": "Standard Action-Adventure (No Survival Needs)",
+          "detail": "Disables hunger/thirst/sleep meters while keeping SICKnasty combat, perks, and enemy overhauls.",
+          "tasks": [
+            { "action": "toggle_mo2_mods", "enable": ["[OPT_GAME] True Damage & Scourge Balance"], "disable": ["[OPT_GAME] Survival Utilities & Save Enabler", "[OPT_GAME] Hardcore Unforgiving Survival"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camera_fov",
+      "title": "Step 6: Camera Field of View (FOV) & Viewmodel",
+      "description": "Sets your default 1st-person, 3rd-person, and weapon viewmodel FOV in Fallout4.ini.",
+      "allow_skip": true,
+      "type": "single_choice",
+      "options": [
+        {
+          "id": "fov_90",
+          "label": "90° FOV / 80° Viewmodel (Recommended Widescreen Standard)",
+          "detail": "Balanced peripheral vision without fisheye distortion.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Display", "values": { "fDefaultWorldFOV": "90", "fDefault1stPersonFOV": "80" } }
+          ]
+        },
+        {
+          "id": "fov_100",
+          "label": "100° FOV / 85° Viewmodel (Wide / Ultrawide)",
+          "detail": "Ideal for 21:9 ultrawide monitors or high-mobility playstyles.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Display", "values": { "fDefaultWorldFOV": "100", "fDefault1stPersonFOV": "85" } }
+          ]
+        },
+        {
+          "id": "fov_80",
+          "label": "80° FOV / 75° Viewmodel (Vanilla+ Close-Up)",
+          "detail": "Closer camera framing similar to default Fallout 4.",
+          "tasks": [
+            { "action": "write_ini", "file": "{PROFILE_DIR}/Fallout4.ini", "section": "Display", "values": { "fDefaultWorldFOV": "80", "fDefault1stPersonFOV": "75" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

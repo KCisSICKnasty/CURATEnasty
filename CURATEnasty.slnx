@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CURATEnasty.Core/CURATEnasty.Core.csproj" />
+    <Project Path="src/CURATEnasty.Cli/CURATEnasty.Cli.csproj" />
+    <Project Path="src/CURATEnasty.Gui/CURATEnasty.Gui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CURATEnasty.Specs/CURATEnasty.Specs.csproj" />
+  </Folder>
+</Solution>
