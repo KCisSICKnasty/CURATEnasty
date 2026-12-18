@@ -40,3 +40,10 @@ The implementation is original and does not reuse Kezyma Mod Backup Utility or o
 - The MO2 plugin requires the `mobase` Python API and a supported PyQt binding supplied by MO2.
 - A curator must author a real manifest and profile snapshots; the repository intentionally does not ship a template that could be mistaken for a ready-to-install list.
 - No icon or third-party source archives were available in the project's `_sources` folder.
+
+## Repository, CI & License
+
+- See [ECOSYSTEM.md](ECOSYSTEM.md) for cross-links to related `KCisSICKnasty` repositories and customized forks.
+- Automated Python/JSON syntax checks run via `.github/workflows/ci.yml`.
+- Third-party research clones (`_research/`, `mods/`, `_sources/`), build outputs, and binaries are excluded via `.gitignore`.
+- Licensed under the [MIT License](LICENSE).
